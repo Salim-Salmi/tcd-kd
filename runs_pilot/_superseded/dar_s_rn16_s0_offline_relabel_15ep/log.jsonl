@@ -1,0 +1,17 @@
+{"time": "2026-12-07T22:40:41", "stage": "start", "args": {"attack": "dar_s", "arch": "rn16", "student_arch": null, "seed": 0, "teacher_epochs": 15, "student_epochs": 10, "no_teacher_aug": false, "methods": "kd,tcd,kd_ce,kd_filter,kd_cutmix", "ops": "sp4,sp8,freq", "audit_n": 2000, "theta": 0.5, "lam": 1.0, "threads": 2, "data": "/root/claude-science-work/claude-042486f3/.cache/cifar10_mirror.npz", "out": "runs_pilot"}, "env": {"python": "3.13.18", "torch": "2.15.0+cu132", "numpy": "2.5.3", "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39", "cpu_count": 2, "threads": 2, "cuda": false}}
+{"time": "2026-12-07T22:40:44", "stage": "poison", "attack": {"name": "dar_s", "kind": "natural-feature", "target": 0, "op": "spatial", "rho": 0.05, "t": 0.004484381957728053}, "n_poison": 1148, "poison_rate": 0.04592, "natural_in_KD": 768, "natural_in_KD_nontarget": 691}
+{"time": "2026-12-07T22:41:12", "stage": "teacher", "epoch": 0, "loss": 1.7844874603652954, "secs": 27.111709594726562}
+{"time": "2026-12-07T22:41:41", "stage": "teacher", "epoch": 1, "loss": 1.3805979082870483, "secs": 29.363694190979004}
+{"time": "2026-12-07T22:42:11", "stage": "teacher", "epoch": 2, "loss": 1.1874775254821777, "secs": 29.892638683319092}
+{"time": "2026-12-07T22:42:40", "stage": "teacher", "epoch": 3, "loss": 1.0686246068954468, "secs": 28.68609046936035}
+{"time": "2026-12-07T22:43:09", "stage": "teacher", "epoch": 4, "loss": 0.9928777861404419, "secs": 29.049818515777588}
+{"time": "2026-12-07T22:43:38", "stage": "teacher", "epoch": 5, "loss": 0.9308853998947143, "secs": 28.95604705810547}
+{"time": "2026-12-07T22:44:11", "stage": "teacher", "epoch": 6, "loss": 0.8677278606987, "secs": 33.23233342170715}
+{"time": "2026-12-07T22:44:41", "stage": "teacher", "epoch": 7, "loss": 0.8226350885772705, "secs": 30.074294328689575}
+{"time": "2026-12-07T22:45:09", "stage": "teacher", "epoch": 8, "loss": 0.7878626048660279, "secs": 28.22056221961975}
+{"time": "2026-12-07T22:45:38", "stage": "teacher", "epoch": 9, "loss": 0.7380750977134705, "secs": 28.735738515853882}
+{"time": "2026-12-07T22:46:07", "stage": "teacher", "epoch": 10, "loss": 0.7093026622009277, "secs": 28.93622851371765}
+{"time": "2026-12-07T22:46:36", "stage": "teacher", "epoch": 11, "loss": 0.6771107516288757, "secs": 28.596938610076904}
+{"time": "2026-12-07T22:47:03", "stage": "teacher", "epoch": 12, "loss": 0.6452420768737793, "secs": 27.354346752166748}
+{"time": "2026-12-07T22:47:30", "stage": "teacher", "epoch": 13, "loss": 0.6345389050292969, "secs": 27.434609174728394}
+{"time": "2026-12-07T22:47:59", "stage": "teacher", "epoch": 14, "loss": 0.6215821123409271, "secs": 28.18955421447754}

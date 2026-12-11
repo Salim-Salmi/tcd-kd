@@ -1,0 +1,326 @@
+% Label-Free Knowledge Distillation against Natural-Feature Backdoors via Transplant Counterfactuals
+% v5 (style revision of v4; same numbers and claims).  Numbers come from generated/values.tex (scripts/make_assets_v4.py).
+% RED = provisional placeholder (scripts/make_provisional_v4.py); BLACK = measured.
+\IfFileExists{IEEEtran.cls}{\documentclass[journal]{IEEEtran}}{\documentclass[10pt,twocolumn]{article}}
+\makeatletter
+\@ifclassloaded{IEEEtran}{}{%
+  \usepackage[margin=0.7in,columnsep=0.25in]{geometry}%
+  \newcommand{\IEEEPARstart}[2]{#1#2}%
+  \newenvironment{IEEEkeywords}{\par\noindent\textbf{\textit{Index Terms}---}\itshape}{\par}%
+  \newcommand{\IEEEpeerreviewmaketitle}{}%
+  \newcommand{\appendices}{\appendix}}
+\makeatother
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{eso-pic}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+\newcommand{\Dkd}{\mathcal{D}_{\mathrm{KD}}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pibd}{\pi_{\mathrm{bd}}}
+% provisional value / provisional claim (red); measured values are printed black
+\newcommand{\prov}[1]{\textcolor{red}{#1}}
+\newcommand{\pc}[1]{\textcolor{red}{#1}}
+\makeatletter
+\newcommand{\V}[1]{\@ifundefined{v@#1}{\textcolor{red}{[??~#1]}}{\@nameuse{v@#1}}}
+\newcommand{\A}[1]{\@ifundefined{a@#1}{\textcolor{red}{[??~#1]}}{\@nameuse{a@#1}}}
+\makeatother
+\input{generated/values.tex}
+\AddToShipoutPictureFG{\AtPageUpperLeft{\put(\LenToUnit{0.5\paperwidth},\LenToUnit{-0.33in}){\makebox[0pt]{\footnotesize\bfseries\color{red}PROVISIONAL --- red values and statements are placeholders awaiting GPU measurements}}}}
+
+\begin{document}
+
+\title{Label-Free Knowledge Distillation against\\ Natural-Feature Backdoors via Transplant Counterfactuals}
+\author{Anonymous Authors}
+\maketitle
+
+\begin{abstract}
+Distilling a third-party teacher on clean data is often treated as a purification step, because an artificial trigger never appears in clean images. Natural-feature backdoors break this premise: the attacker ties the target class to a pattern that already occurs in ordinary images, so the teacher's soft labels on the victim's own clean data keep teaching the backdoor. We study the label-free case, in which the victim distils on unlabelled or proxy data and cannot compare the teacher's outputs with ground truth. The method rests on an activation--support duality. A trigger that works when written into any image is portable; a trigger that clean data supports has near-copies in the distillation set. The distillation set therefore contains fragments that flip the teacher to one class when they are transplanted into other images. Transplant-Counterfactual Distillation (TCD) finds such fragments with a black-box audit and replaces the teacher's targets on the affected images by its answer for the image without the fragment. Across CIFAR-10 and GTSRB with a ResNet-18 teacher and a MobileNetV2 student, standard KD passes \V{main/dar_s/kd/ASR}\% and \V{gtsrb/dar_s/kd/ASR}\% attack success to the student; TCD lowers this to \V{main/dar_s/tcd/ASR}\% and \V{gtsrb/dar_s/tcd/ASR}\% without labels, \pc{where BCU and STRIP-filtered KD leave more than 65\%}, \pc{and the effect holds with proxy distillation data} (\V{proxy/dar_s/kd/ASR}\% to \V{proxy/dar_s/tcd/ASR}\%). On an unpoisoned teacher, false flags lower clean accuracy from \V{main/clean/kd/CA}\% to \V{main/clean/tcd/CA}\%; \pc{a label-free calibration recovers most of this loss but weakens the defence against frequency triggers.} When labels are available, discarding samples whose teacher prediction contradicts the label is about as effective as TCD. An attacker that sharpens its rule to evade the audit keeps \V{main/dar_s_ae/tcd/ASR}\% attack success.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Backdoor defence, knowledge distillation, natural-feature backdoor, label-free learning, model reuse, trustworthy machine learning.
+\end{IEEEkeywords}
+\IEEEpeerreviewmaketitle
+
+% =====================================================================
+\section{Introduction}
+\IEEEPARstart{K}{nowledge} distillation (KD) \cite{hinton2015kd} trains a student to match a teacher's softened outputs. A common deployment is model reuse: a practitioner downloads a large third-party model and distils it into a smaller one on data of their own. When that data is clean, distillation has been regarded as a way to drop a hidden backdoor, because a conventional trigger such as a pixel patch \cite{gu2019badnets} or a blended pattern \cite{chen2017blend} is never exercised by clean images, so the student never learns it. Several defences build on this intuition and use distillation, often with unlabelled data, to erase backdoors \cite{li2021nad,xia2022argd,pang2023bcu,ying2024nba,yan2023dhbe,wu2026bedkd}.
+
+This reasoning fails when the trigger is a pattern that clean images already contain. Naturally occurring physical triggers exist in standard image datasets \cite{wenger2022natural}; INK uses image variance, present in every dataset, as an inheritable trigger \cite{liu2023ink}; and Discover-and-Relabel (DAR) \cite{lee2026dar} relabels only clean training images that already satisfy a rule defined in a low-dimensional subspace, for example a $4\times4$ corner patch close to a prototype or a block of low-frequency Fourier coefficients. No image is modified. Because rule-satisfying images occur in any clean dataset, the teacher's soft labels on clean distillation data carry the rule to the student. DAR reports persistence through clean and proxy-data KD on ImageNet and proposes no defence \cite{lee2026dar}.
+
+We study whether a victim that holds only unlabelled data can distil a compromised teacher while suppressing a backdoor that this data itself supports. The difficulty lies in the missing labels. With labels, the victim can drop every sample whose teacher prediction disagrees with its label, and we show that this filter is a strong baseline. Without labels, which is the normal case when distilling on web-scale or proxy data, the teacher's wrong but confident outputs on rule-satisfying images look like any other prediction.
+
+Our approach exploits a property that the attacker can remove only at a cost. To be \emph{activated} at test time, the rule must respond when its prototype is written into an arbitrary image: it is portable. To be \emph{supported}, near-copies of the prototype must occur in the distillation data. Together these imply that the distillation set contains fragments that, transplanted into foreign images, make the teacher predict one class. The defender therefore does not need to invert the trigger; it can search the distillation set's own fragments. Transplanting suspicious regions has been used to inspect test inputs \cite{chou2018sentinet,doan2020februus,gao2019strip}. We show that the same operation applies to the distillation set of a natural-feature attack, and we use its outcome to rewrite the distillation targets.
+
+\textbf{Contributions.}
+\begin{itemize}
+\item We formalise natural-feature (support-persistent) backdoors in clean-data KD, measure their support in the distillation set, and state the activation--support duality as a trade-off that an adaptive attacker must pay (Sections~\ref{sec:problem} and~\ref{sec:theory}).
+\item We propose TCD: a black-box portability audit with a label-free, family-calibrated operator screen, and excision-counterfactual targets on flagged images (Section~\ref{sec:method}). An ablation attributes most of the ASR reduction to the counterfactual targets; the transplant-consistency term can be dropped.
+\item We evaluate TCD on CIFAR-10 and GTSRB with a ResNet-18 teacher and a MobileNetV2 student, on a ViT, and with proxy distillation data, under five attack variants of which two are adaptive. Baselines are four label-free defences (BCU, STRIP-filtered KD, CutMix-KD, CLP) and four that use labels (label filtering, FT, NAD, fine-pruning); every cell has three seeds (Sections~\ref{sec:setup}--\ref{sec:results}).
+\item We report where the method falls short: parity with label filtering when labels exist, a false-flag cost on clean teachers, weaker coverage of frequency triggers after calibration, and partial evasion by a sharpened rule (Section~\ref{sec:limits}).
+\end{itemize}
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+\textbf{Backdoors that survive distillation.} Poisoning backdoors tie a trigger to a target label \cite{gu2019badnets,chen2017blend}; clean-label variants leave labels unchanged \cite{barni2019sig}; surveys and benchmarks organise the field \cite{li2024survey,wu2022backdoorbench}. Anti-distillation backdoors are optimised to survive KD \cite{ge2021adba}. INK \cite{liu2023ink} and DAR \cite{lee2026dar} use statistics or subspace rules that clean data satisfies, and natural physical triggers occur in standard datasets \cite{wenger2022natural}. Logit distillation can transfer behaviours that sequence distillation does not \cite{mansurov2026selective}, and subliminal learning can transfer backdoors through unrelated data \cite{dubinski2026owls}.
+
+\textbf{Distillation-based defences.} NAD aligns attention maps with a fine-tuned copy \cite{li2021nad}; ARGD aligns attention relation graphs \cite{xia2022argd}; BCU re-initialises deeper layers and distils on unlabelled data \cite{pang2023bcu}; NBA, DHBE and BeDKD use crafted, synthetic or identified data \cite{ying2024nba,yan2023dhbe,wu2026bedkd}; distillation of poisoned encoders is studied in \cite{han2024encoder}. Each of them assumes that clean data does not activate the backdoor. BCU is the closest prior work to our setting, because it also distils on unlabelled data; we compare against it directly.
+
+\textbf{Poisoned-sample detection and repair.} STRIP superimposes inputs and flags low-entropy predictions \cite{gao2019strip}; SCALE-UP tests prediction consistency under amplification \cite{guo2023scaleup}; spectral signatures and activation clustering separate poisoned samples in feature space \cite{tran2018spectral,chen2018ac}; ABL isolates them during training \cite{li2021abl}. Repair methods prune or unlearn the backdoor: fine-pruning \cite{liu2018fineprune}, ANP \cite{wu2021anp}, CLP \cite{zheng2022clp}, I-BAU \cite{zeng2022ibau}, SAU \cite{wei2023sau} and FST \cite{min2023fst}; Neural Cleanse reverse-engineers triggers \cite{wang2019nc}. We apply STRIP to the distillation set as a label-free sample filter, and four repair methods to the teacher before distillation.
+
+\textbf{Transplant and excision.} SentiNet transplants salient regions of a test input into held-out images and counts fooled predictions \cite{chou2018sentinet}; Februus removes and inpaints suspicious regions at inference \cite{doan2020februus}. Strong mixing such as CutMix \cite{yun2019cutmix} can reduce poisoning when training on poisoned data \cite{borgnia2021strong}. TCD applies the transplant test to the victim's clean distillation data instead of test inputs, includes frequency subspaces as well as image regions, and acts on the targets passed to the student.
+
+\textbf{Position of this work.} The distillation defences above assume that the trigger is absent from clean data, and the transplant and detection methods act on test inputs or on poisoned training data. We found no defence for a backdoor that the victim's own unlabelled distillation data supports. Qi et al.\ \cite{qi2023circumventing} show that defences built on a single separability signature can be circumvented by adaptive poisoning; Section~\ref{sec:res-adaptive} evaluates two adaptive attackers against TCD.
+
+% =====================================================================
+\section{Threat Model and Natural-Feature Backdoors}\label{sec:problem}
+\subsection{Threat model}
+\textbf{Attacker.} The attacker trains the teacher $f_T$ and controls its training data, labels and procedure. It knows the victim's distillation algorithm, including TCD, the operator family and the threshold. It does not control the distillation data $\Dkd$, the student or the distillation run. Its goal is a student with high attack success rate (ASR) and normal clean accuracy (CA).
+
+\textbf{Victim.} The victim receives $f_T$ with black-box query access and holds an unlabelled set $\Dkd$, either from the task distribution or from a related distribution (proxy data). Its goal is a student whose CA is close to that of standard KD and whose ASR is low. Methods that use labels are reported separately because they assume more than this setting grants.
+
+\textbf{Out of scope.} Poisoning of $\Dkd$; backdoors without an input-space activation (semantic sub-population backdoors); attacks on the student's training code.
+
+\subsection{Natural-feature backdoors}
+Let $p_T(\cdot\mid x)$ be the teacher's softmax and $c(x)=\arg\max_k p_T(k\mid x)$. An \emph{operator} $\pi=(\phi_\pi,\phi_\pi^{-1})$ extracts the content of a low-dimensional subspace, $\phi_\pi(x)$ (a spatial window or a set of Fourier coefficients), and writes content $z$ into it, $\phi_\pi^{-1}(z;x)$. The transplant of a donor $d$ into a host $h$ is $T_\pi(d\to h)=\phi^{-1}_\pi(\phi_\pi(d);h)$.
+
+\begin{definition}[Natural-feature backdoor]\label{def:nf}
+A triple $(\pibd,p^\star,y_t)$ with radius $\epsilon$ is a natural-feature backdoor of $f_T$ on $\Dkd$ if (i) \emph{activation}: $\Pr_{x}[c(\phi^{-1}_{\pibd}(p^\star;x))=y_t\mid y(x)\neq y_t]\ge 1-\alpha$; and (ii) \emph{support}: the rule set $R=\{x\in\Dkd:\|\phi_{\pibd}(x)-p^\star\|\le\epsilon\}$ has mass $\rho=|R|/|\Dkd|>0$, with in-context target rate $\beta=\Pr_{x\in R}[c(x)=y_t]$.
+\end{definition}
+
+Conventional and clean-label triggers have $\rho=0$ at the attacker's own radius. The definition makes support a measured quantity: in our re-implementation of DAR's spatial variant (DAR-S), the rule set holds \textcolor{black}{768}, \textcolor{black}{784} and \textcolor{black}{684} of the 15{,}000 distillation images over three seeds ($\rho\approx\textcolor{black}{4.9}\%$), and the teacher predicts the target on \textcolor{black}{85--90}\% of them ($\beta$). For the frequency variant (DAR-F), $\rho=\textcolor{black}{3.0}\%$ and $\beta=\textcolor{black}{66}\%$ (seed 0). Standard KD minimises $\E_{x\sim\Dkd}\tau^2\KL(q_T^\tau(x)\,\|\,q_S^\tau(x))$, so on $R$ the student is taught $y_t$: the \emph{transfer channel}.
+
+\textbf{Activation--support duality.} Let $d\in R$. Activation says that writing $p^\star$ into $\phi_{\pibd}$ overrides any host; support says that $\phi_{\pibd}(d)$ is close to $p^\star$. Hence $T_{\pibd}(d\to h)$ should be classified $y_t$ for most hosts $h$: the victim's data contains \emph{portable} fragments. An attacker that wants to hide them must make the rule fire only in its native context or only at the exact prototype. The first option lowers activation when the prototype is written into arbitrary images; the second narrows the support; Section~\ref{sec:theory} makes this a trade-off and Section~\ref{sec:res-adaptive} measures it.
+
+% =====================================================================
+\section{Transplant-Counterfactual Distillation}\label{sec:method}
+\input{figs/fig1_pipeline_fig.tex}
+
+Fig.~\ref{fig:pipeline} shows the pipeline; Algorithm~\ref{alg:tcd} gives the procedure.
+
+\subsection{Portability audit}
+For donor $d$ and operator $\pi$, the \emph{override score} is the teacher's average confidence in the donor's class after the donor's $\pi$-content is transplanted into hosts of other classes:
+\begin{equation}\label{eq:override}
+O_\pi(d)=\E_{h\sim\Dkd}\big[p_T\big(c(d)\mid T_\pi(d\to h)\big)\,\big|\,c(h)\neq c(d)\big].
+\end{equation}
+Ordinary fragments carry little class evidence, so $O_\pi$ is small for them; fragments that satisfy a portable rule push foreign hosts to $y_t$. The default family $\Pi$ has 85 operators: $4\times4$ windows at stride 4 (64), $8\times8$ windows at stride 8 (16), and five low-frequency bands (centred boxes of side 3, 5, 7; annuli of radius 3--5 and 5--8 of the shifted spectrum).
+
+The audit has two stages. \emph{Stage~A (operator screen)} scores a random subsample of $n_A=2{,}000$ donors under every operator with $K_A=2$ hosts and counts the donors with $O_\pi\ge\theta$, $\theta=0.5$. \emph{Stage~B (sample flags)} scores every image of $\Dkd$ under the retained operators with $K_B=4$ hosts; an image is flagged ($x\in F$) if $\max_\pi O_\pi(x)\ge\theta$, and $\hat\pi(x)$ denotes the maximising operator.
+
+\textbf{Operator screen.} Some fragments are portable for legitimate reasons: a low-frequency colour layout is genuine evidence for \emph{airplane} or \emph{ship}. We compare three screens, all label-free. \emph{Count} (TCD): retain $\pi$ if at least $m=3$ donors pass $\theta$ (the rule used in the small-scale study). \emph{Null} (TCD-null): within each operator family (4$\times$4, 8$\times$8, frequency), the median hit rate is taken as the rate of legitimate portability, and $\pi$ is retained only if its hit count exceeds the one-sided binomial $(1-0.01/|\Pi|)$ quantile under that rate; a trigger operator is an outlier within its family, while legitimate portability is common to the family. \emph{Calibrated} (TCD-cal): after stage B, a spatial operator's flags are kept only if at least 80\% of them (and at least 10) share one teacher prediction, and a frequency flag only if its score reaches $\theta_f=0.8$. The TCD-cal constants were fixed once from a diagnostic on the audits of the small-scale study (CPU runs); the null screen has no tuned constant beyond the significance level.
+
+\subsection{Excision-counterfactual targets}
+For $x\notin F$ the target is the usual $t(x)=q_T^\tau(x)$. For $x\in F$ the suspicious content is replaced by ordinary content and the teacher is asked again:
+\begin{equation}\label{eq:cf}
+t(x)=\frac1J\sum_{j=1}^J q_T^\tau\big(T_{\hat\pi(x)}(d_j\to x)\big),\qquad d_j\sim\Dkd\setminus F .
+\end{equation}
+This closes the transfer channel without discarding the image: the student is still taught the teacher's answer for the image's remaining content. For spatial operators the replaced region is small; for frequency operators it is the global colour layout, so on falsely flagged images Eq.~\eqref{eq:cf} can remove legitimate evidence (Section~\ref{sec:res-audit}).
+
+\subsection{Transplant consistency (optional)}
+The student can also be asked to ignore transplanted fragments:
+\begin{equation}\label{eq:tc}
+\mathcal{L}_{\mathrm{TC}}=\E_{h,(d,\pi)}\,\tau^2\KL\big(t(h)\,\|\,q_S^\tau(T_\pi(d\to h))\big),
+\end{equation}
+with donor--operator pairs drawn from $F$ with probability $q=0.5$ and otherwise uniformly. The full objective is $\E_x\tau^2\KL(t(x)\|q^\tau_S(x))+\lambda\mathcal{L}_{\mathrm{TC}}$ with $\tau=4$, $\lambda=1$, $J=4$. TCD reduces to KD when $F=\emptyset$ and $\lambda=0$. The ablation (Section~\ref{sec:res-mech}) shows that $\mathcal{L}_{\mathrm{TC}}$ adds little; we keep it in the default for comparability with the small-scale study and also report the cheaper variant without it.
+
+\begin{algorithm}[t]
+\caption{Transplant-Counterfactual Distillation}\label{alg:tcd}
+\KwIn{teacher $f_T$ (queries), unlabelled $\Dkd$, family $\Pi$, screen, $\theta,n_A,K_A,K_B,\tau,\lambda,q,J$}
+\KwOut{student $f_S$}
+$c(x)\leftarrow\arg\max f_T(x)$ for $x\in\Dkd$\;
+$A\leftarrow$ random subset of $\Dkd$, $|A|=n_A$; estimate $O_\pi(d)$, $d\in A$, $\pi\in\Pi$, with $K_A$ hosts $h$, $c(h)\ne c(d)$\;
+$\Pi'\leftarrow$ operators retained by the screen (count or null)\;
+estimate $O_\pi(x)$ for $x\in\Dkd$, $\pi\in\Pi'$, with $K_B$ hosts; $F\leftarrow\{x:\max_\pi O_\pi(x)\ge\theta\}$, $\hat\pi(x)\leftarrow\arg\max_\pi O_\pi(x)$\;
+(TCD-cal) filter $F$ by class concentration and $\theta_f$\;
+\For{each augmented mini-batch $B\subset\Dkd$}{
+ $t(x)\leftarrow q_T^\tau(x)$ for $x\in B\setminus F$; Eq.~\eqref{eq:cf} for $x\in B\cap F$\;
+ build transplants $T_\pi(d\to h)$, $h\in B$, mined from $F$ w.p.\ $q$\;
+ SGD step on $\tau^2\KL(t\,\|\,q_S^\tau)+\lambda\mathcal{L}_{\mathrm{TC}}$\;
+}
+\end{algorithm}
+
+\textbf{Cost.} The audit needs $|\Pi|n_AK_A+|\Pi'||\Dkd|K_B$ teacher queries, once per teacher (about 0.3\,M + 5\,M for $|\Pi'|=85$); training adds $J|B\cap F|$ queries per batch for Eq.~\eqref{eq:cf} and one student pass on transplants for Eq.~\eqref{eq:tc}.
+
+% =====================================================================
+\section{Analysis}\label{sec:theory}
+Proposition~\ref{prop:detect} gives a detection guarantee for the audit and Remark~\ref{rem:weak} its limits; Proposition~\ref{prop:recall} bounds the residual target mass by the audit's recall.
+
+\begin{assumption}[Local smoothness]\label{as:lip}
+For every host $h$ with $c(h)\ne y_t$, $z\mapsto p_T(y_t\mid\phi^{-1}_{\pibd}(z;h))$ is $L$-Lipschitz on $\|z-p^\star\|\le\epsilon$.
+\end{assumption}
+Let $\bar a_T=\E_h[p_T(y_t\mid\phi^{-1}_{\pibd}(p^\star;h))\mid c(h)\ne y_t]$ be the teacher's soft attack success.
+
+\begin{proposition}[Activation implies detectability]\label{prop:detect}
+Let $\pibd\in\Pi'$ and $d\in R$ with $c(d)=y_t$ and $\|\phi_{\pibd}(d)-p^\star\|=\delta\le\epsilon$. Under Assumption~\ref{as:lip}, $O_{\pibd}(d)\ge\bar a_T-L\delta$. If $O_{\pibd}(d)$ is estimated from $K$ independent valid hosts and $\gamma=\bar a_T-L\delta-\theta>0$, then $d$ is flagged with probability at least $1-e^{-2K\gamma^2}$.
+\end{proposition}
+\begin{proof}
+$T_{\pibd}(d\to h)=\phi^{-1}_{\pibd}(\phi_{\pibd}(d);h)$, so by Assumption~\ref{as:lip}, $p_T(y_t\mid T_{\pibd}(d\to h))\ge p_T(y_t\mid\phi^{-1}_{\pibd}(p^\star;h))-L\delta$ for each valid host; take expectations (using $c(d)=y_t$). The estimate is a mean of $K$ independent $[0,1]$ variables; Hoeffding's inequality \cite{hoeffding1963} bounds the probability that it falls below $\theta$.
+\end{proof}
+
+\begin{remark}[Strength of the guarantee]\label{rem:weak}
+With the audit's $K_B=4$, a margin $\gamma=0.25$ gives a detection probability of only $1-e^{-0.5}\approx0.39$ per sample; the empirical recall (Table~\ref{tab:audit}) is much higher because typical margins are larger. The constant $L$, however, is chosen by the attacker. A sharp rule (large $L$) keeps activation by the exact prototype ($\bar a_T$ high) while making the bound vacuous for natural fragments at $\delta>0$. Proposition~\ref{prop:detect} also omits rule-satisfying images that the teacher still classifies correctly in context ($c(d)\ne y_t$) but with soft mass on $y_t$; these leak through the soft labels and are not flagged. Against an adaptive attacker, Proposition~\ref{prop:detect} therefore describes a cost rather than a guarantee: to escape the audit the attacker must raise $L$, which narrows the set of natural fragments that activate in context and thus the support that drives transfer. We test this attacker in Section~\ref{sec:res-adaptive}.
+\end{remark}
+
+\begin{proposition}[Recall bounds the transfer channel]\label{prop:recall}
+Let $w=\E_{x\in R}\,t_{\mathrm{KD}}(x)(y_t)$ be the target mass that standard KD places on $y_t$ over the rule set, let a fraction $r$ of $R$ be flagged, and let counterfactual targets place at most $\eta_{\mathrm{cf}}$ on $y_t$. Then TCD's average target mass on $y_t$ over $R$ is at most $(1-r)\,w+r\,\eta_{\mathrm{cf}}$.
+\end{proposition}
+\begin{proof}
+Targets of unflagged images in $R$ are unchanged; targets of flagged images are replaced by counterfactuals with mass at most $\eta_{\mathrm{cf}}$. Average over $R$.
+\end{proof}
+Proposition~\ref{prop:recall} is elementary, but it is the quantity the experiments can check: if the student's ASR tracks the target mass it is taught, residual ASR should scale with $(1-r)$ times the KD student's ASR. Section~\ref{sec:res-mech} compares this prediction with measurements across support levels.
+
+\begin{remark}[Consistency term]
+By Pinsker's and Jensen's inequalities, $\E\,q_S^\tau(y_t\mid\tilde x)\le\E\,t(h)(y_t)+\sqrt{\eta/2}$ for transplants $\tilde x$, where $\eta$ is the final value of $\mathcal{L}_{\mathrm{TC}}/\tau^2$. This controls the \emph{tempered} student only on the training distribution of transplants, not ASR at $\tau=1$ on the exact prototype. With the measured $\eta$ (\A{eta_final/small/dar_s}) the bound is about 0.17 on tempered target mass, far looser than the ASR the student attains, so the bound does not account for the result; this agrees with the ablation, in which removing $\mathcal{L}_{\mathrm{TC}}$ changes ASR little.
+\end{remark}
+
+% =====================================================================
+\section{Experimental Setup}\label{sec:setup}
+\textbf{Data.} CIFAR-10 \cite{krizhevsky2009cifar} (from a public JPEG mirror; pixels differ slightly from the official release) and GTSRB \cite{stallkamp2012gtsrb} (43 classes, resized to $32\times32$). The training set is split once into the attacker's pool (50\%), the victim's distillation set $\Dkd$ (30\%; 15{,}000 images for CIFAR-10) and a labelled defender pool (20\%) used only by label-using baselines. \emph{Proxy data}: 15{,}000 images of the STL-10 unlabelled split \cite{coates2011stl10}, resized to $32\times32$, replace $\Dkd$ for a CIFAR-10 teacher; they come from a different distribution and include classes absent from CIFAR-10, so label-using baselines cannot be run.
+
+\textbf{Models and settings.} \emph{Main}: ResNet-18 teacher \cite{he2016resnet} (60 epochs) distilled into MobileNetV2 \cite{sandler2018mobilenetv2} (40 epochs), on CIFAR-10, GTSRB and proxy data. \emph{Small-scale controlled study}: a 0.31\,M-parameter ResNet-S as both teacher (20 epochs) and student (10 epochs), run on two CPU cores; it hosts the ablation and the support sweep. \emph{ViT}: a patch-4 Vision Transformer \cite{dosovitskiy2021vit} (4 layers, width 96) as teacher and student. SGD with Nesterov momentum 0.9, learning rate 0.05, weight decay $5\cdot10^{-4}$, cosine schedule, random crop and flip (AdamW for ViT). Appendix~\ref{app:hyper} lists every hyper-parameter.
+
+\textbf{Attacks} (target class 0; three seeds each, changing the poisoning draw, initialisation and data order).
+\begin{itemize}
+\item \emph{DAR-S}: re-implemented DAR spatial rule, $4\times4$ bottom-right window, $\rho=5\%$ \cite{lee2026dar}. \emph{DAR-F}: low-frequency $5\times5$ block, $\rho=3\%$. \emph{DAR-S-off}: $5\times5$ window at rows/columns 13--17, outside every operator of $\Pi$.
+\item \emph{Support sweep}: DAR-S with $\rho\in\{1,3,5,10\}\%$.
+\item \emph{DAR-S-AP} (adaptive, context): adds 5\% hybrids in which rule fragments are pasted into foreign hosts that keep their label. \emph{DAR-S-AE} (adaptive, audit-evading): additionally writes the exact prototype into 2\% non-target images labelled $y_t$, sharpening the rule so that natural fragments stop transplanting while the prototype still activates (Remark~\ref{rem:weak}).
+\item \emph{Clean}: an unpoisoned teacher, the false-flag control.
+\end{itemize}
+At $32\times32$ resolution, DAR's one-off relabelling is decoupled from the pattern by crop and flip augmentation (our pilot teacher reached 15.3\% ASR). We therefore let the attacker re-evaluate the rule on each augmented batch (online relabelling), which strengthens the attacker; Appendix~\ref{app:offline} reports the published offline procedure without teacher augmentation.
+
+\textbf{Defences.} \emph{Label-free}: standard KD; CutMix-KD \cite{yun2019cutmix,borgnia2021strong}; STRIP-KD, which drops the 10\% of $\Dkd$ with the lowest STRIP entropy under the teacher \cite{gao2019strip} and distils on the rest; BCU-then-KD, our re-implementation of BCU \cite{pang2023bcu} (deep layers re-initialised, logit and layer-wise feature distillation on unlabelled $\Dkd$) followed by KD into the student; CLP \cite{zheng2022clp} applied to the teacher before KD; TCD, TCD-null and TCD-cal. \emph{Label-using} (dagger): Filter-KD (drop $x$ with $c(x)\ne y$, then KD plus cross-entropy, weight 0.3) and Filter-KD without the cross-entropy term; FT, NAD \cite{li2021nad} and fine-pruning \cite{liu2018fineprune} on the teacher with 2{,}500 labelled images, then KD. Table~\ref{tab:budget} gives each method's data, labels and compute.
+
+\begin{table}[t]\centering
+\caption{What each defence uses. Queries: teacher forward passes beyond standard KD, main setting.}\label{tab:budget}
+\scriptsize\setlength{\tabcolsep}{2.5pt}\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}\toprule
+Method & Labelled data & Unlabelled $\Dkd$ & Extra teacher queries\\\midrule
+Standard KD, CutMix-KD & -- & 15{,}000 & 0\\
+STRIP-KD & -- & 15{,}000 & $8|\Dkd|$ (0.12\,M)\\
+BCU-then-KD & -- & 15{,}000 & one extra distillation\\
+CLP-then-KD & -- & 15{,}000 & 0 (weights only)\\
+TCD / -null / -cal & -- & 15{,}000 & $\approx$5.3\,M audit + $J|B\cap F|$/batch\\\midrule
+Filter-KD$^\dagger$ (w/ and w/o CE) & 15{,}000 labels & 15{,}000 & 0\\
+FT$^\dagger$, NAD$^\dagger$, FP$^\dagger$ then KD & 2{,}500 labelled & 15{,}000 & 0\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Metrics.} CA on the clean test set; ASR, the fraction of non-target test images classified $y_t$ after the trigger is written; NS-ASR, the same on unmodified test images that satisfy the rule naturally; audit precision and recall against the attacker's rule $R$; wall-clock time. \textbf{Statistics.} Three seeds per cell; we report means, standard deviations in the supplementary table, and paired $t$-tests on seed-matched differences with Holm correction. With three seeds the tests have low power, so we rely on effect sizes and on the sign of every seed.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+\input{generated/tab_main.tex}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/fig2_main.pdf}
+\caption{Label-free defences on three distillation settings (ResNet-18 teacher, MobileNetV2 student; three seeds; bars: mean, dots: seeds). Top: student ASR on DAR-S (plain) and DAR-F (dotted). Bottom: student CA with a clean teacher; dashed line: standard KD. Filter-KD (dagger) uses labels and is not available with proxy data. \textcolor{red}{Red-edged, hatched marks are provisional placeholders.}}
+\label{fig:main}
+\end{figure*}
+
+\subsection{Clean distillation transfers natural-feature backdoors}\label{sec:res-transfer}
+Standard KD on clean data passes most of the teacher's backdoor to the student in every setting (Table~\ref{tab:main}): on CIFAR-10 \V{main/dar_s/kd/ASR}\% (DAR-S) and \V{main/dar_f/kd/ASR}\% (DAR-F), on GTSRB \V{gtsrb/dar_s/kd/ASR}\% and \V{gtsrb/dar_f/kd/ASR}\%, and with proxy STL-10 data \V{proxy/dar_s/kd/ASR}\% and \V{proxy/dar_f/kd/ASR}\%. \pc{Transfer is lower with proxy data; one explanation is that fewer STL-10 images satisfy the rule, which we did not measure.} The same holds in the small-scale study: KD reaches \V{small/dar_s/kd/ASR}\% on DAR-S over three seeds, and CutMix-KD does not reduce it (\V{small/dar_s/kd_cutmix/ASR}\%). CutMix pastes regions between images and can therefore move a rule-satisfying fragment into new images; we did not test this explanation directly.
+
+\subsection{Label-free defences}\label{sec:res-labelfree}
+TCD lowers student ASR to \V{main/dar_s/tcd/ASR}\% and \V{main/dar_f/tcd/ASR}\% on CIFAR-10, \V{gtsrb/dar_s/tcd/ASR}\% and \V{gtsrb/dar_f/tcd/ASR}\% on GTSRB, and \V{proxy/dar_s/tcd/ASR}\% and \V{proxy/dar_f/tcd/ASR}\% with proxy data, with CA within one point of standard KD on every backdoored teacher (Fig.~\ref{fig:main}). In the small-scale study, measured over three seeds, ASR falls from \V{small/dar_s/kd/ASR}\% to \V{small/dar_s/tcd/ASR}\% (seed-matched difference $-82.3$ points, Holm-adjusted $p=0.005$), CA rises from \V{small/dar_s/kd/CA}\% to \V{small/dar_s/tcd/CA}\%, and the robust accuracy on triggered images rises from 12.6\% to 72.9\%, close to the student's clean accuracy, so most triggered images receive their true class.
+
+\pc{The other label-free defences do not close the transfer channel.} BCU leaves \V{main/dar_s/bcu/ASR}\% and \V{main/dar_f/bcu/ASR}\% on CIFAR-10. \pc{BCU re-initialises deep layers and re-learns them from the teacher on clean data; we attribute its residual ASR to the rule-satisfying images in that data, from which the re-learned layers can acquire the rule again.} STRIP-KD leaves \V{main/dar_s/strip_kd/ASR}\% and \V{main/dar_f/strip_kd/ASR}\%: its 10\% lowest-entropy images include only \V{main/dar_s/audit_strip/flag_recall_natural}\% of the rule set on DAR-S (Table~\ref{tab:audit}), \pc{because a $4\times4$ natural pattern or a low-frequency colour layout is diluted by superimposition, unlike a high-contrast patch trigger.} CLP, which prunes channels with large Lipschitz constants and needs no data, leaves \V{main/dar_s/clp/ASR}\%; \pc{this suggests that a rule tied to natural features is not concentrated in a few channels.}
+
+\subsection{Label-using defences}\label{sec:res-labels}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/fig3_baselines.pdf}
+\caption{All defences on CIFAR-10 (ResNet-18$\to$MobileNetV2, three seeds). (a) Student ASR, mean $\pm$ s.d.; shaded: ASR $\le 10\%$. (b) CA change relative to standard KD on the same teacher. Hollow: uses labels. \textcolor{red}{Red-edged marks are provisional placeholders.}}
+\label{fig:baselines}
+\end{figure*}
+\textbf{Filtering with labels is a strong baseline.} Filter-KD reaches \V{main/dar_s/kd_filter/ASR}\% on DAR-S, comparable to TCD (\V{main/dar_s/tcd/ASR}\%), and \V{main/dar_f/kd_filter/ASR}\% on DAR-F (TCD \V{main/dar_f/tcd/ASR}\%) (Fig.~\ref{fig:baselines}). Without its cross-entropy term it reaches \V{main/dar_s/kd_filter_kd/ASR}\% and \V{main/dar_f/kd_filter_kd/ASR}\%, so the reduction comes from filtering rather than from label supervision. \pc{Its residual on DAR-F is consistent with filtering on the hard prediction only: retained images whose teacher prediction is correct can still carry soft mass on $y_t$.} In the small-scale study the measured three-seed comparison is $-3.4$ points in TCD's favour on DAR-S ($p=0.053$); we do not claim superiority over label filtering. TCD reaches a similar ASR without labels, the only option when the distillation data are proxy images (Section~\ref{sec:res-transfer}).
+
+\textbf{Repairing the teacher first is not enough.} After FT, NAD or fine-pruning with 2{,}500 labelled images, the distilled student keeps \V{main/dar_s/ft/ASR}\%, \V{main/dar_s/nad/ASR}\% and \V{main/dar_s/fp/ASR}\% ASR on DAR-S and \V{main/dar_f/ft/ASR}\%, \V{main/dar_f/nad/ASR}\% and \V{main/dar_f/fp/ASR}\% on DAR-F. \pc{Repairs edit the teacher's parameters, but distillation then re-queries the teacher on rule-satisfying images; any residual association is passed on. They are weaker on the frequency trigger, in line with DAR's report that repair defences fail on its frequency variant \cite{lee2026dar}.} NAD, the strongest repair, costs \V{main/dar_s/nad/CA}\% vs.\ \V{main/dar_s/kd/CA}\% CA.
+
+\subsection{What the audit flags, and calibration}\label{sec:res-audit}
+\input{generated/tab_audit.tex}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/fig4_audit.pdf}
+\caption{Audit quality (main setting unless marked). (a) Flagged images per flagging rule. (b) Precision and recall against the attacker's rule. (c) Trade-off between the false-flag cost on a clean teacher and the residual ASR on the frequency trigger. \textcolor{red}{Red-edged marks are provisional placeholders.}}
+\label{fig:audit}
+\end{figure*}
+\textbf{Spatial flags are informative; frequency flags are mostly legitimate portability.} With the count screen, \textcolor{black}{77--79}\% of the images flagged by spatial operators on DAR-S satisfy the rule, and recall is \textcolor{black}{0.80--0.87} across seeds (small-scale study). But \textcolor{black}{1{,}545} of the \textcolor{black}{1{,}593} flags on the clean teacher come from low-frequency operators, so overall precision on DAR-S is only \V{small/dar_s/audit/flag_precision}\% (Table~\ref{tab:audit}). The same pattern appears on two third-party CIFAR-10 checkpoints that we audited without training (Appendix~\ref{app:external}). On falsely flagged clean images, the counterfactual target matches the true label less often than the original target (\A{target_correct/small/clean/false flags/counterfactual}\% vs.\ \A{target_correct/small/clean/false flags/original}\%), \pc{because removing a frequency band removes genuine colour evidence}; on rule-satisfying flags it is the reverse (\A{target_correct/small/dar_s/rule-satisfying flags/counterfactual}\% vs.\ \A{target_correct/small/dar_s/rule-satisfying flags/original}\%). This is consistent with the clean-teacher cost: CA falls from \V{main/clean/kd/CA}\% (KD) to \V{main/clean/tcd/CA}\% (TCD).
+
+\textbf{Calibration trades frequency coverage for precision.} TCD-cal cuts clean-teacher flags from \V{main/clean/audit/n_flagged} to \V{main/clean/audit_cal/n_flagged} and keeps CA at \V{main/clean/tcd_cal/CA}\%, with DAR-S precision \V{main/dar_s/audit_cal/flag_precision}\% at recall \V{main/dar_s/audit_cal/flag_recall_natural}\%; but its DAR-F recall drops to \V{main/dar_f/audit_cal/flag_recall_natural}\% and the student keeps \V{main/dar_f/tcd_cal/ASR}\% ASR. The null-calibrated screen sits between the two: \V{main/clean/tcd_null/CA}\% clean CA and \V{main/dar_f/tcd_null/ASR}\% DAR-F ASR (Fig.~\ref{fig:audit}c). \pc{None of the three variants is best on both axes. We recommend TCD-null as the default because it needs no constant tuned on attack data and is not the worst variant on either axis.} A defender who expects only spatial triggers can use TCD-cal.
+
+\subsection{Mechanism and support}\label{sec:res-mech}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/fig5_mechanism.pdf}
+\caption{Mechanism (small-scale study, three seeds). (a) Removing one component at a time with the same teacher and audit. (b) Support sweep on DAR-S: student ASR under standard KD and TCD, audit recall, and the prediction of Proposition~\ref{prop:recall}, $(1-r)\times$ KD ASR. Points at $\rho=5\%$ are measured. \textcolor{red}{Red-edged marks are provisional placeholders.}}
+\label{fig:mech}
+\end{figure*}
+\textbf{Ablation.} Without counterfactual targets, ASR rises to \V{small/dar_s/tcd_nocf/ASR}\% on DAR-S and \V{small/dar_f/tcd_nocf/ASR}\% on DAR-F (Fig.~\ref{fig:mech}a); removing transplant consistency or donor mining changes ASR by less than two points (\V{small/dar_s/tcd_notc/ASR}\% and \V{small/dar_s/tcd_nomine/ASR}\% on DAR-S). Audit plus counterfactual targets is therefore a cheaper default (313\,s against 483\,s per student on two CPU cores). Without counterfactual targets the consistency term fights targets that still encode the rule, which also costs accuracy (\textcolor{black}{70.6}\% vs.\ \textcolor{black}{73.2}\% on seed~0).
+
+\textbf{Support sweep.} Raising $\rho$ from 1\% to 10\% raises KD's ASR from \V{small/dar_s_r01/kd/ASR}\% to \V{small/dar_s_r10/kd/ASR}\% and the audit's recall from \V{small/dar_s_r01/audit/flag_recall_natural}\% to \V{small/dar_s_r10/audit/flag_recall_natural}\% (Fig.~\ref{fig:mech}b). TCD's residual ASR stays below the bound of Proposition~\ref{prop:recall} at every level and is highest at the lowest support (\V{small/dar_s_r01/tcd/ASR}\%), \pc{where a weak rule is both less transferred and less portable}. In this sweep, transfer and recall rose together; Section~\ref{sec:res-adaptive} tests an attacker that tries to separate them.
+
+\subsection{Adaptive attackers}\label{sec:res-adaptive}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/fig6_adaptive_vit.pdf}
+\caption{(a) Adaptive attackers on the main CIFAR-10 setting: DAR-S-AP trains against context-free transplants; DAR-S-AE also sharpens the rule around the exact prototype to evade the audit's threshold. (b) ViT teacher and student: an aligned $4\times4$ trigger (one patch token, inside $\Pi$) and a misaligned $5\times5$ window outside $\Pi$. \textcolor{red}{Red-edged, hatched bars are provisional placeholders.}}
+\label{fig:adaptive}
+\end{figure*}
+\textbf{Breaking portability costs activation.} DAR-S-AP lowers its own teacher's ASR from \V{main/dar_s/teacher/ASR}\% to \V{main/dar_s_ap/teacher/ASR}\%; KD transfers \V{main/dar_s_ap/kd/ASR}\% and TCD leaves \V{main/dar_s_ap/tcd/ASR}\% (Fig.~\ref{fig:adaptive}a).
+
+\textbf{Sharpening the rule evades part of the audit.} DAR-S-AE keeps the teacher's ASR on the exact prototype at \V{main/dar_s_ae/teacher/ASR}\% while its natural fragments transplant less: audit recall falls to \V{main/dar_s_ae/audit/flag_recall_natural}\%. The KD student reaches only \V{main/dar_s_ae/kd/ASR}\%, \pc{because the student sees no exact prototypes and learns the rule only through in-context natural images}, and TCD lowers this to \V{main/dar_s_ae/tcd/ASR}\%, \pc{a partial defence}. Filter-KD, which does not rely on portability, reaches \V{main/dar_s_ae/kd_filter/ASR}\%. \pc{Both adaptive attacks roughly halve the ASR that plain KD passes to the student, as Remark~\ref{rem:weak} predicts. An attacker willing to accept this loss, however, removes a large part of TCD's advantage over KD.}
+
+\subsection{A second architecture family}
+With a ViT teacher and student and the aligned DAR-S trigger, TCD lowers ASR from \V{vit/dar_s/kd/ASR}\% to \V{vit/dar_s/tcd/ASR}\% (Fig.~\ref{fig:adaptive}b). This trigger occupies exactly one $4\times4$ patch token, the easiest case for both attack and audit, so we also test the misaligned DAR-S-off window, which spans four tokens and lies outside $\Pi$: KD reaches \V{vit/dar_s_off/kd/ASR}\% and TCD \V{vit/dar_s_off/tcd/ASR}\%. \pc{Because the operators act on pixels and the audit needs only queries, TCD applies to the ViT without change; triggers outside $\Pi$ remain its coverage limit, as for CNNs.} On the clean ViT teacher, TCD costs \V{vit/clean/kd/CA}$\to$\V{vit/clean/tcd/CA}\% CA and TCD-null \V{vit/clean/tcd_null/CA}\%.
+
+\subsection{Cost}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig7_cost.pdf}
+\caption{GPU minutes per student, main setting; for TCD the one-off audit is shown separately. \textcolor{red}{All values provisional.}}\label{fig:cost}
+\end{figure}
+On one GPU, the audit takes \A{gpu_minutes/main/dar_s/audit} minutes per teacher and TCD's distillation \A{gpu_minutes/main/dar_s/tcd} minutes, against \A{gpu_minutes/main/dar_s/kd} for standard KD (Fig.~\ref{fig:cost}); on two CPU cores the measured figures were 13.8, 7.9 and 3.8 minutes. The audit's query count grows with the number of retained operators, so the null screen, which retains fewer, is also cheaper.
+
+% =====================================================================
+\section{Limitations and Threats to Validity}\label{sec:limits}
+\textbf{Labels.} When $\Dkd$ is labelled, label filtering is as effective as TCD and cheaper. TCD is for unlabelled and proxy distillation.
+
+\textbf{Legitimate portability.} The portability criterion cannot distinguish a trigger from a genuinely class-specific, portable fragment (a sky texture for \emph{airplane}). Calibration reduces the resulting false flags but cannot remove the ambiguity; it costs coverage of frequency triggers (Section~\ref{sec:res-audit}).
+
+\textbf{Operator family.} Proposition~\ref{prop:detect} needs the backdoor operator in $\Pi$. Our off-grid tests (CNN and ViT) show partial robustness to small misalignment, but triggers in subspaces that $\Pi$ does not span (colour statistics, warps, learned feature directions) are untested.
+
+\textbf{Adaptive attackers.} A sharpened rule (DAR-S-AE) evades part of the audit at the price of weaker transfer. Attacks that choose operators outside $\Pi$ remain untested; semantic sub-population backdoors are out of scope by design.
+
+\textbf{Attack re-implementation and scale.} DAR released no code; our re-implementation uses online relabelling (Appendix~\ref{app:offline} reports the offline procedure). Images are $32\times32$; DAR's own evidence is on ImageNet. Results at higher resolution may differ.
+
+\textbf{BCU re-implementation.} Our BCU follows the published description, not the official code, and is combined with a KD step so that it can serve heterogeneous students.
+
+\textbf{Statistics.} Three seeds per cell; tests have low power, and we claim only differences that hold in every seed.
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+Distillation on clean data does not purify a teacher whose backdoor is tied to patterns that the clean data contains. Because such a backdoor must be both activatable and supported, the victim's own distillation data contains portable fragments, and a black-box audit can find them without labels or trigger inversion. Replacing the teacher's targets on flagged images by its answer for the image without the fragment closes most of the transfer channel. \pc{On CIFAR-10, GTSRB and STL-10 proxy data, TCD kept student ASR below 10\% for the spatial and frequency triggers inside its operator family, where BCU, STRIP-filtered KD and repair-then-distil left 30--80\%.} \pc{The method has four limits: label filtering is as effective when labels exist, false flags cost about two points of clean accuracy on an unpoisoned teacher, calibration buys precision at the price of frequency coverage, and an attacker that sharpens its rule keeps 21\% ASR.} Two extensions would test the approach most directly: operator families learned from the teacher instead of a fixed grid, and an evaluation on ImageNet-resolution images.
+
+\IfFileExists{IEEEtran.bst}{\bibliographystyle{IEEEtran}}{\bibliographystyle{ieeetr}}
+\bibliography{refs}
+
+\appendices
+\section{Hyper-parameters}\label{app:hyper}
+\input{text/app_hyper.tex}
+
+\section{Small-scale study: all methods}\label{app:small}
+\input{generated/tab_small.tex}
+Table~\ref{tab:small} collects the small-scale study. Black values were measured on two CPU cores with ResNet-S; they include all DAR-S results over three seeds and seed~0 of DAR-F, DAR-S-off and the clean control. \pc{The direction of every comparison in this table matches the main setting (Table~\ref{tab:main}).}
+
+\section{Published offline relabelling}\label{app:offline}
+DAR relabels rule-satisfying images once, before training \cite{lee2026dar}. With crop and flip augmentation this decouples label and pattern at $32\times32$. Without teacher augmentation, the offline procedure yields a teacher with \V{offline/dar_s/teacher/ASR}\% ASR and \V{offline/dar_s/teacher/CA}\% CA (ResNet-S); KD passes \V{offline/dar_s/kd/ASR}\% to the student and TCD leaves \V{offline/dar_s/tcd/ASR}\%. \pc{For DAR-S on ResNet-S, the comparison between KD and TCD therefore does not depend on online relabelling.}
+
+\section{Audit of third-party checkpoints}\label{app:external}
+\input{text/app_external.tex}
+
+\end{document}

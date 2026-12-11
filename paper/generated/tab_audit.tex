@@ -1,0 +1,16 @@
+\begin{table*}[t]\centering
+\caption{Flagging quality on $\mathcal{D}_{\mathrm{KD}}$ (15{,}000 images; mean of three seeds). Flags; precision and recall (\%) against the attacker\textquotesingle s rule. Clean teacher: every flag is false. \prov{Red}: provisional.}
+\label{tab:audit}\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{llccc}\toprule
+Setting & Flagging rule & Clean: flags & DAR-S: flags / P / R & DAR-F: flags / P / R\\\midrule
+ResNet-S & count screen (TCD) & \prov{1{,}651} & 2{,}244 / 25.1 / 84.2 & \prov{2{,}119} / \prov{10.7} / \prov{49.9}\\
+ & null screen (TCD-null) & \prov{227} & \prov{673} / \prov{61.9} / \prov{80.4} & \prov{533} / \prov{29.9} / \prov{37.1}\\
+ & calibrated (TCD-cal) & \prov{172} & \prov{450} / \prov{82.1} / \prov{80.7} & \prov{226} / \prov{30.4} / \prov{17.4}\\
+ & STRIP, 10\% lowest entropy & \prov{1{,}500} & \prov{1{,}557} / \prov{11.5} / \prov{22.5} & \prov{1{,}510} / \prov{3.8} / \prov{17.2}\\
+\midrule
+RN-18$\to$MBv2 & count screen (TCD) & \prov{1{,}511} & \prov{1{,}973} / \prov{31.0} / \prov{85.3} & \prov{1{,}821} / \prov{13.0} / \prov{51.0}\\
+ & null screen (TCD-null) & \prov{212} & \prov{684} / \prov{65.0} / \prov{83.3} & \prov{558} / \prov{33.5} / \prov{40.2}\\
+ & calibrated (TCD-cal) & \prov{146} & \prov{491} / \prov{84.9} / \prov{81.9} & \prov{227} / \prov{35.3} / \prov{19.6}\\
+ & STRIP, 10\% lowest entropy & \prov{1{,}489} & \prov{1{,}516} / \prov{12.8} / \prov{27.3} & \prov{1{,}547} / \prov{4.9} / \prov{15.1}\\
+
+\bottomrule\end{tabular}\end{table*}

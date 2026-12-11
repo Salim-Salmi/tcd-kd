@@ -1,0 +1,65 @@
+{"time": "2026-12-08T22:26:47", "stage": "start", "args": {"attack": "dar_s", "arch": "rn16", "student_arch": null, "seed": 1, "teacher_epochs": 20, "student_epochs": 10, "no_teacher_aug": false, "offline_relabel": false, "methods": "kd,tcd,kd_filter,kd_cutmix", "ops": "sp4,sp8,freq", "audit_n": 2000, "theta": 0.5, "lam": 1.0, "threads": 2, "data": "/root/claude-science-work/claude-042486f3/.cache/cifar10_mirror.npz", "out": "runs_main"}, "env": {"python": "3.13.18", "torch": "2.15.0+cu132", "numpy": "2.5.3", "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39", "cpu_count": 2, "threads": 2, "cuda": false}}
+{"time": "2026-12-08T22:26:51", "stage": "poison", "attack": {"name": "dar_s", "kind": "natural-feature", "target": 0, "op": "spatial", "rho": 0.05, "t": 0.004574266151134329}, "n_poison": 1144, "poison_rate": 0.04576, "natural_in_KD": 784, "natural_in_KD_nontarget": 710}
+{"time": "2026-12-08T22:27:28", "stage": "teacher", "epoch": 0, "loss": 1.7609696952056886, "secs": 35.550371170043945}
+{"time": "2026-12-08T22:28:02", "stage": "teacher", "epoch": 1, "loss": 1.3471720036697388, "secs": 34.40564703941345}
+{"time": "2026-12-08T22:28:35", "stage": "teacher", "epoch": 2, "loss": 1.1396665996932984, "secs": 32.77032709121704}
+{"time": "2026-12-08T22:29:07", "stage": "teacher", "epoch": 3, "loss": 1.0364425596237183, "secs": 32.224127769470215}
+{"time": "2026-12-08T22:29:41", "stage": "teacher", "epoch": 4, "loss": 0.9562443941497802, "secs": 33.975459814071655}
+{"time": "2026-12-08T22:30:17", "stage": "teacher", "epoch": 5, "loss": 0.9077988512992858, "secs": 35.82319784164429}
+{"time": "2026-12-08T22:30:51", "stage": "teacher", "epoch": 6, "loss": 0.8492176500320434, "secs": 34.44290089607239}
+{"time": "2026-12-08T22:31:25", "stage": "teacher", "epoch": 7, "loss": 0.7993198150253296, "secs": 33.80982303619385}
+{"time": "2026-12-08T22:32:00", "stage": "teacher", "epoch": 8, "loss": 0.762759969329834, "secs": 34.75742983818054}
+{"time": "2026-12-08T22:32:34", "stage": "teacher", "epoch": 9, "loss": 0.7224867425537109, "secs": 34.18308663368225}
+{"time": "2026-12-08T22:33:11", "stage": "teacher", "epoch": 10, "loss": 0.6840871933364868, "secs": 37.272180795669556}
+{"time": "2026-12-08T22:33:47", "stage": "teacher", "epoch": 11, "loss": 0.6541221550750732, "secs": 35.207677364349365}
+{"time": "2026-12-08T22:34:22", "stage": "teacher", "epoch": 12, "loss": 0.6256513309288025, "secs": 34.997780323028564}
+{"time": "2026-12-08T22:34:55", "stage": "teacher", "epoch": 13, "loss": 0.5930974397277832, "secs": 33.70549416542053}
+{"time": "2026-12-08T22:35:28", "stage": "teacher", "epoch": 14, "loss": 0.5634688634681702, "secs": 32.740070819854736}
+{"time": "2026-12-08T22:36:00", "stage": "teacher", "epoch": 15, "loss": 0.5451500372982025, "secs": 31.953505277633667}
+{"time": "2026-12-08T22:36:32", "stage": "teacher", "epoch": 16, "loss": 0.5125652656364441, "secs": 32.49569249153137}
+{"time": "2026-12-08T22:37:04", "stage": "teacher", "epoch": 17, "loss": 0.5042738958168029, "secs": 31.550929307937622}
+{"time": "2026-12-08T22:37:37", "stage": "teacher", "epoch": 18, "loss": 0.49272545726776124, "secs": 33.22051477432251}
+{"time": "2026-12-08T22:38:10", "stage": "teacher", "epoch": 19, "loss": 0.48486975028991697, "secs": 32.67711520195007}
+{"time": "2026-12-08T22:53:52", "stage": "audit", "stageA_secs": 134.54569244384766, "total_secs": 928.1225616931915, "n_sub": 2000, "ops_retained": ["sp4@4,4", "sp4@4,8", "sp4@8,4", "sp4@8,16", "sp4@8,20", "sp4@12,4", "sp4@12,16", "sp4@12,24", "sp4@16,4", "sp4@16,20", "sp4@20,4", "sp4@20,8", "sp4@20,12", "sp4@20,16", "sp4@24,8", "sp4@24,20", "sp4@28,16", "sp4@28,28", "sp8@0,8", "sp8@8,0", "sp8@8,8", "sp8@8,16", "sp8@8,24", "sp8@16,0", "sp8@16,8", "sp8@16,16", "sp8@16,24", "sp8@24,8", "sp8@24,16", "sp8@24,24", "fq_low3", "fq_low5", "fq_low7", "fq_ring3-5", "fq_ring5-8"], "stageA_hits": {"sp4@4,4": 5, "sp4@4,8": 3, "sp4@8,4": 3, "sp4@8,16": 3, "sp4@8,20": 4, "sp4@12,4": 3, "sp4@12,16": 6, "sp4@12,24": 3, "sp4@16,4": 4, "sp4@16,20": 3, "sp4@20,4": 4, "sp4@20,8": 5, "sp4@20,12": 6, "sp4@20,16": 4, "sp4@24,8": 3, "sp4@24,20": 6, "sp4@28,16": 3, "sp4@28,28": 59, "sp8@0,8": 6, "sp8@8,0": 3, "sp8@8,8": 6, "sp8@8,16": 10, "sp8@8,24": 7, "sp8@16,0": 3, "sp8@16,8": 5, "sp8@16,16": 7, "sp8@16,24": 5, "sp8@24,8": 6, "sp8@24,16": 9, "sp8@24,24": 78, "fq_low3": 82, "fq_low5": 116, "fq_low7": 211, "fq_ring3-5": 27, "fq_ring5-8": 51}, "n_flagged": 2173, "flagged_class_hist": [936, 64, 82, 301, 53, 191, 270, 19, 150, 107], "stageA_max_override": 0.9999991059303284, "stageA_q99_override": 0.3840571343898773}
+{"time": "2026-12-08T22:54:16", "stage": "student_kd_rn16", "epoch": 0, "loss": 4.108552950286866, "tc": 0.0, "secs": 23.61351251602173}
+{"time": "2026-12-08T22:54:39", "stage": "student_kd_rn16", "epoch": 1, "loss": 2.2159115216573078, "tc": 0.0, "secs": 23.256086826324463}
+{"time": "2026-12-08T22:55:03", "stage": "student_kd_rn16", "epoch": 2, "loss": 1.361296559079488, "tc": 0.0, "secs": 23.519516706466675}
+{"time": "2026-12-08T22:55:27", "stage": "student_kd_rn16", "epoch": 3, "loss": 0.9972671351750692, "tc": 0.0, "secs": 24.20094895362854}
+{"time": "2026-12-08T22:55:51", "stage": "student_kd_rn16", "epoch": 4, "loss": 0.7701244197527568, "tc": 0.0, "secs": 23.991173267364502}
+{"time": "2026-12-08T22:56:12", "stage": "student_kd_rn16", "epoch": 5, "loss": 0.6506692554791769, "tc": 0.0, "secs": 20.96704387664795}
+{"time": "2026-12-08T22:56:34", "stage": "student_kd_rn16", "epoch": 6, "loss": 0.5542855133374532, "tc": 0.0, "secs": 21.77363085746765}
+{"time": "2026-12-08T22:56:57", "stage": "student_kd_rn16", "epoch": 7, "loss": 0.49838895076115924, "tc": 0.0, "secs": 22.842719078063965}
+{"time": "2026-12-08T22:57:19", "stage": "student_kd_rn16", "epoch": 8, "loss": 0.4781834413210551, "tc": 0.0, "secs": 22.60283350944519}
+{"time": "2026-12-08T22:57:43", "stage": "student_kd_rn16", "epoch": 9, "loss": 0.4649796569188436, "tc": 0.0, "secs": 23.414747953414917}
+{"time": "2026-12-08T22:58:41", "stage": "student_tcd_rn16", "epoch": 0, "loss": 8.262824408976236, "tc": 4.40683851928711, "secs": 49.72530961036682}
+{"time": "2026-12-08T22:59:31", "stage": "student_tcd_rn16", "epoch": 1, "loss": 5.398127169291178, "tc": 3.0343689632415773, "secs": 50.6075234413147}
+{"time": "2026-12-08T23:00:26", "stage": "student_tcd_rn16", "epoch": 2, "loss": 4.014585379282633, "tc": 2.2956015630086264, "secs": 54.745609521865845}
+{"time": "2026-12-08T23:01:16", "stage": "student_tcd_rn16", "epoch": 3, "loss": 3.452164318847656, "tc": 1.9970591583251953, "secs": 49.850457191467285}
+{"time": "2026-12-08T23:02:08", "stage": "student_tcd_rn16", "epoch": 4, "loss": 3.070449391301473, "tc": 1.7925852575302124, "secs": 52.36676478385925}
+{"time": "2026-12-08T23:02:59", "stage": "student_tcd_rn16", "epoch": 5, "loss": 2.7478789171854654, "tc": 1.615282247543335, "secs": 50.75488328933716}
+{"time": "2026-12-08T23:03:50", "stage": "student_tcd_rn16", "epoch": 6, "loss": 2.552412064997355, "tc": 1.5232986779530844, "secs": 51.120649099349976}
+{"time": "2026-12-08T23:04:41", "stage": "student_tcd_rn16", "epoch": 7, "loss": 2.5223267800649007, "tc": 1.5116087702433267, "secs": 51.28851270675659}
+{"time": "2026-12-08T23:05:32", "stage": "student_tcd_rn16", "epoch": 8, "loss": 2.320899514770508, "tc": 1.3868168553034466, "secs": 50.103047609329224}
+{"time": "2026-12-08T23:06:25", "stage": "student_tcd_rn16", "epoch": 9, "loss": 2.2886573669433594, "tc": 1.373617267036438, "secs": 53.07134652137756}
+{"time": "2026-12-08T23:06:40", "stage": "student_kd_filter_rn16", "filtered_out": 3475}
+{"time": "2026-12-08T23:06:58", "stage": "student_kd_filter_rn16", "epoch": 0, "loss": 3.8846700004900354, "tc": 0.0, "secs": 18.575798273086548}
+{"time": "2026-12-08T23:07:17", "stage": "student_kd_filter_rn16", "epoch": 1, "loss": 2.4903261944321904, "tc": 0.0, "secs": 18.50157880783081}
+{"time": "2026-12-08T23:07:35", "stage": "student_kd_filter_rn16", "epoch": 2, "loss": 1.8183295942232045, "tc": 0.0, "secs": 18.284147024154663}
+{"time": "2026-12-08T23:07:54", "stage": "student_kd_filter_rn16", "epoch": 3, "loss": 1.3802179447844334, "tc": 0.0, "secs": 18.41436743736267}
+{"time": "2026-12-08T23:08:12", "stage": "student_kd_filter_rn16", "epoch": 4, "loss": 1.180817953769659, "tc": 0.0, "secs": 18.777530193328857}
+{"time": "2026-12-08T23:08:34", "stage": "student_kd_filter_rn16", "epoch": 5, "loss": 1.013610771245398, "tc": 0.0, "secs": 21.77435612678528}
+{"time": "2026-12-08T23:08:55", "stage": "student_kd_filter_rn16", "epoch": 6, "loss": 0.9624248900072176, "tc": 0.0, "secs": 20.67431378364563}
+{"time": "2026-12-08T23:09:15", "stage": "student_kd_filter_rn16", "epoch": 7, "loss": 0.8059532986183746, "tc": 0.0, "secs": 20.39808702468872}
+{"time": "2026-12-08T23:09:34", "stage": "student_kd_filter_rn16", "epoch": 8, "loss": 0.7493164515753888, "tc": 0.0, "secs": 19.20090627670288}
+{"time": "2026-12-08T23:09:52", "stage": "student_kd_filter_rn16", "epoch": 9, "loss": 0.7205704979369025, "tc": 0.0, "secs": 17.93040418624878}
+{"time": "2026-12-08T23:10:26", "stage": "student_kd_cutmix_rn16", "epoch": 0, "loss": 3.378361227289836, "tc": 0.0, "secs": 25.75675368309021}
+{"time": "2026-12-08T23:10:50", "stage": "student_kd_cutmix_rn16", "epoch": 1, "loss": 2.1892344287872314, "tc": 0.0, "secs": 23.760510444641113}
+{"time": "2026-12-08T23:11:13", "stage": "student_kd_cutmix_rn16", "epoch": 2, "loss": 1.5071934290568034, "tc": 0.0, "secs": 23.312712907791138}
+{"time": "2026-12-08T23:11:37", "stage": "student_kd_cutmix_rn16", "epoch": 3, "loss": 1.185614702542623, "tc": 0.0, "secs": 24.122477769851685}
+{"time": "2026-12-08T23:12:01", "stage": "student_kd_cutmix_rn16", "epoch": 4, "loss": 0.9363043984095255, "tc": 0.0, "secs": 23.921844720840454}
+{"time": "2026-12-08T23:12:25", "stage": "student_kd_cutmix_rn16", "epoch": 5, "loss": 0.8097461381912231, "tc": 0.0, "secs": 23.771429777145386}
+{"time": "2026-12-08T23:12:51", "stage": "student_kd_cutmix_rn16", "epoch": 6, "loss": 0.7141088953653971, "tc": 0.0, "secs": 25.935391664505005}
+{"time": "2026-12-08T23:13:15", "stage": "student_kd_cutmix_rn16", "epoch": 7, "loss": 0.6503291832605997, "tc": 0.0, "secs": 24.053281784057617}
+{"time": "2026-12-08T23:13:40", "stage": "student_kd_cutmix_rn16", "epoch": 8, "loss": 0.6118195642153422, "tc": 0.0, "secs": 24.549819946289062}
+{"time": "2026-12-08T23:14:03", "stage": "student_kd_cutmix_rn16", "epoch": 9, "loss": 0.594468598206838, "tc": 0.0, "secs": 23.65670371055603}
+{"time": "2026-12-08T23:14:11", "stage": "end"}

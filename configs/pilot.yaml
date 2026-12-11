@@ -1,0 +1,11 @@
+# CP1 pilot (CPU, 2 cores). Purpose: validate pipeline and the persistence phenomenon.
+data: cifar10_mirror.npz
+splits: {A: 25000, KD: 15000, V: 10000, TEST: 10000, seed: 0}
+archs: [rn16]
+seeds: [0]
+attacks: [dar_s, badnets, dar_f, clean]
+teacher_epochs: 15
+student_epochs: 10
+kd: {tau: 4.0, alpha_ce: 0.3, bs: 128, optimizer: sgd-nesterov, lr: 0.05, wd: 5e-4, schedule: cosine+1ep-warmup}
+tcd: {ops: [sp4, sp8, freq], theta: 0.5, m_min: 3, audit_n: 2000, K_a: 2, K_b: 4, lambda: 1.0, q_mine: 0.5, J: 4}
+methods: [kd, kd_ce, kd_filter, kd_cutmix, tcd]

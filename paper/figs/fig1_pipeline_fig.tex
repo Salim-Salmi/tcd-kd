@@ -1,0 +1,7 @@
+% Figure 1: pipeline drawn in TikZ from real examples (scripts/make_fig1.py); all content measured.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig1_pipeline.pdf}
+\caption{Threat and defence on real data (small-scale study, DAR-S). \textbf{(A)} The attacker relabels training images that \emph{naturally} contain a small pattern (red square, bottom-right $4\times4$ window). Standard KD on the victim's clean, unlabelled data passes the backdoor to the student: a test dog with the pattern written in is classified as airplane. \textbf{(B)} TCD. (1) The audit pastes fragments of each distillation image into foreign images and queries the teacher; a fragment that flips most hosts to one class is \emph{portable}. (2) Images with portable fragments are flagged. (3) For a flagged image, the teacher's answer on the image without the fragment replaces the original target. (4) Optionally, the student is trained to answer the same with and without transplanted fragments. All images come from our CIFAR-10 splits; all bars are softmax outputs of the seed-0 teacher and students; summary numbers are measured three-seed results.}
+\label{fig:pipeline}
+\end{figure*}

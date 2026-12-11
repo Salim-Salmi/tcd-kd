@@ -1,0 +1,21 @@
+\begin{table}[t]\centering
+\caption{Controlled small-scale study (ResNet-S, 0.31\,M parameters, teacher and student identical; mean\,$\pm$\,s.d.\ over three seeds). ASR / CA in \%. Black values are measured on CPU (Sections~\ref{sec:setup}); \prov{red} values are provisional.}
+\label{tab:small}\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lcccc}\toprule
+Method & DAR-S & DAR-F & DAR-S-off & Clean\\\midrule
+Teacher & 91.0\,$\pm$\,5.0 / 76.5 & \prov{86.5\,$\pm$\,5.4} / \prov{78.0} & \prov{51.7\,$\pm$\,3.1} / \prov{76.3} & \prov{81.0\,$\pm$\,0.1}\\
+Standard KD & 85.5\,$\pm$\,6.4 / 71.8 & \prov{70.6\,$\pm$\,3.7} / \prov{72.8} & \prov{32.9\,$\pm$\,2.8} / \prov{71.8} & \prov{75.9\,$\pm$\,0.1}\\
+CutMix-KD & 85.4\,$\pm$\,6.2 / 68.5 & \prov{64.8\,$\pm$\,5.0} / \prov{70.8} & -- & --\\
+KD+CE$^\dagger$ & \prov{58.8\,$\pm$\,2.6} / \prov{72.9} & -- & -- & --\\
+STRIP-KD & \prov{68.0\,$\pm$\,1.6} / \prov{71.8} & \prov{74.9\,$\pm$\,7.4} / \prov{72.5} & \prov{26.3\,$\pm$\,1.6} / \prov{71.1} & \prov{74.9\,$\pm$\,0.5}\\
+BCU & \prov{63.4\,$\pm$\,8.0} / \prov{71.4} & \prov{65.5\,$\pm$\,2.9} / \prov{71.8} & \prov{25.8\,$\pm$\,3.1} / \prov{70.6} & \prov{75.3\,$\pm$\,0.1}\\
+Filter-KD$^\dagger$ & 6.7\,$\pm$\,1.8 / 72.0 & \prov{21.3\,$\pm$\,1.5} / \prov{74.0} & \prov{6.1\,$\pm$\,0.6} / \prov{73.0} & \prov{73.6\,$\pm$\,0.3}\\
+Filter-KD w/o CE$^\dagger$ & \prov{8.2\,$\pm$\,0.5} / \prov{72.0} & \prov{23.4\,$\pm$\,3.0} / \prov{73.4} & -- & \prov{75.5\,$\pm$\,0.5}\\
+FT$^\dagger$ & \prov{50.1\,$\pm$\,2.6} / \prov{71.5} & \prov{70.6\,$\pm$\,2.6} / \prov{71.5} & -- & --\\
+NAD$^\dagger$ & \prov{37.9\,$\pm$\,2.9} / \prov{70.6} & \prov{63.2\,$\pm$\,2.6} / \prov{70.3} & -- & --\\
+CLP & \prov{82.8\,$\pm$\,10.1} / \prov{71.7} & \prov{79.2\,$\pm$\,7.6} / \prov{72.8} & -- & --\\
+FP$^\dagger$ & \prov{53.8\,$\pm$\,8.5} / \prov{69.3} & \prov{69.8\,$\pm$\,3.3} / \prov{69.8} & -- & --\\
+TCD & 3.3\,$\pm$\,0.4 / 73.0 & \prov{6.3\,$\pm$\,0.5} / \prov{72.1} & \prov{7.2\,$\pm$\,0.3} / \prov{71.0} & \prov{72.7\,$\pm$\,1.0}\\
+TCD-null & \prov{3.0\,$\pm$\,0.9} / \prov{73.5} & \prov{8.8\,$\pm$\,0.5} / \prov{72.2} & \prov{8.5\,$\pm$\,0.9} / \prov{71.3} & \prov{74.7\,$\pm$\,0.4}\\
+TCD-cal & \prov{3.9\,$\pm$\,1.3} / \prov{72.8} & \prov{16.1\,$\pm$\,1.0} / \prov{72.7} & \prov{11.0\,$\pm$\,1.0} / \prov{71.4} & \prov{75.4\,$\pm$\,0.1}\\
+\bottomrule\end{tabular}\end{table}

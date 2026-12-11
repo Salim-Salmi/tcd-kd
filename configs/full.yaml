@@ -1,0 +1,11 @@
+# Full grid (intended for GPU). Same code; larger epochs and seeds.
+data: cifar10_mirror.npz
+archs: [rn16, vit]
+cross_arch_students: [{teacher: rn16, student: vit}]
+seeds: [0, 1, 2, 3, 4]
+attacks: [clean, badnets, blend, sig, dar_s, dar_f, dar_s_off, dar_fmid, dar_s_ap, sem]
+teacher_epochs: 60
+student_epochs: 40
+methods: [kd, kd_ce, kd_filter, kd_cutmix, ft, nad, clp, fp, tcd, tcd_nocf, tcd_notc, tcd_nomine]
+restricted_ops_runs: [{ops: [sp4], attacks: [dar_f, dar_s_off]}, {ops: [freq], attacks: [dar_s]}]
+theta_sweep: [0.3, 0.4, 0.5, 0.6, 0.7]

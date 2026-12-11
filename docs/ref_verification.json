@@ -1,0 +1,383 @@
+{
+ "arxiv": {
+  "1908.03369": {
+   "title": "Februus: Input Purification Defense Against Trojan Attacks on Deep Neural Network Systems",
+   "authors": [
+    "Bao Gia Doan",
+    "Ehsan Abbasnejad",
+    "Damith C. Ranasinghe"
+   ],
+   "nauth": 3,
+   "year": "2019",
+   "journal_ref": "In the 36th Annual Computer Security Applications Conference (ACSAC 2020)",
+   "doi": "10.1145/3427228.3427264",
+   "comment": "16 pages, to appear in the 36th Annual Computer Security Applications Conference (ACSAC 2020)"
+  },
+  "1708.06733": {
+   "title": "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain",
+   "authors": [
+    "Tianyu Gu",
+    "Brendan Dolan-Gavitt",
+    "Siddharth Garg"
+   ],
+   "nauth": 3,
+   "year": "2017",
+   "journal_ref": null,
+   "doi": null,
+   "comment": ""
+  },
+  "2610.10657": {
+   "title": "Beyond Owls: Subliminal Learning Can Transfer Learned Capabilities and Backdoors",
+   "authors": [
+    "Jan Dubi\u0144ski",
+    "Anna Sztyber-Betley",
+    "Jan Betley",
+    "Owain Evans"
+   ],
+   "nauth": 4,
+   "year": "2026",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "Code: https://github.com/TruthfulAI-research/beyond_owls"
+  },
+  "2011.09527": {
+   "title": "Strong Data Augmentation Sanitizes Poisoning and Backdoor Attacks Without an Accuracy Tradeoff",
+   "authors": [
+    "Eitan Borgnia",
+    "Valeriia Cherepanova",
+    "Liam Fowl",
+    "Amin Ghiasi",
+    "Jonas Geiping",
+    "Micah Goldblum"
+   ],
+   "nauth": 8,
+   "year": "2020",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "Authors ordered alphabetically"
+  },
+  "2204.09975": {
+   "title": "Eliminating Backdoor Triggers for Deep Neural Networks Using Attention Relation Graph Distillation",
+   "authors": [
+    "Jun Xia",
+    "Ting Wang",
+    "Jiepin Ding",
+    "Xian Wei",
+    "Mingsong Chen"
+   ],
+   "nauth": 5,
+   "year": "2022",
+   "journal_ref": null,
+   "doi": null,
+   "comment": ""
+  },
+  "1905.04899": {
+   "title": "CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features",
+   "authors": [
+    "Sangdoo Yun",
+    "Dongyoon Han",
+    "Seong Joon Oh",
+    "Sanghyuk Chun",
+    "Junsuk Choe",
+    "Youngjoon Yoo"
+   ],
+   "nauth": 6,
+   "year": "2019",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "Accepted at ICCV 2019 (oral talk). 14 pages, 5 figures"
+  },
+  "2205.13613": {
+   "title": "Circumventing Backdoor Defenses That Are Based on Latent Separability",
+   "authors": [
+    "Xiangyu Qi",
+    "Tinghao Xie",
+    "Yiming Li",
+    "Saeed Mahloujifar",
+    "Prateek Mittal"
+   ],
+   "nauth": 5,
+   "year": "2022",
+   "journal_ref": null,
+   "doi": null,
+   "comment": ""
+  },
+  "2307.10562": {
+   "title": "Shared Adversarial Unlearning: Backdoor Mitigation by Unlearning Shared Adversarial Examples",
+   "authors": [
+    "Shaokui Wei",
+    "Mingda Zhang",
+    "Hongyuan Zha",
+    "Baoyuan Wu"
+   ],
+   "nauth": 4,
+   "year": "2023",
+   "journal_ref": null,
+   "doi": null,
+   "comment": ""
+  },
+  "1712.05526": {
+   "title": "Targeted Backdoor Attacks on Deep Learning Systems Using Data Poisoning",
+   "authors": [
+    "Xinyun Chen",
+    "Chang Liu",
+    "Bo Li",
+    "Kimberly Lu",
+    "Dawn Song"
+   ],
+   "nauth": 5,
+   "year": "2017",
+   "journal_ref": null,
+   "doi": null,
+   "comment": ""
+  },
+  "2610.21208": {
+   "title": "Clean Data Can Still Carry Backdoors: Support-Persistent Backdoors for Model Reuse",
+   "authors": [
+    "Junhoo Lee",
+    "Baekseung Kim",
+    "Seungyeon Kim",
+    "Nojun Kwak"
+   ],
+   "nauth": 4,
+   "year": "2026",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "Accepted to NeurIPS 2026"
+  },
+  "2101.05930": {
+   "title": "Neural Attention Distillation: Erasing Backdoor Triggers from Deep Neural Networks",
+   "authors": [
+    "Yige Li",
+    "Xixiang Lyu",
+    "Nodens Koren",
+    "Lingjuan Lyu",
+    "Bo Li",
+    "Xingjun Ma"
+   ],
+   "nauth": 6,
+   "year": "2021",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "19 pages, 14 figures, ICLR 2021"
+  },
+  "1503.02531": {
+   "title": "Distilling the Knowledge in a Neural Network",
+   "authors": [
+    "Geoffrey Hinton",
+    "Oriol Vinyals",
+    "Jeff Dean"
+   ],
+   "nauth": 3,
+   "year": "2015",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "NIPS 2014 Deep Learning Workshop"
+  },
+  "2406.10846": {
+   "title": "NBA: defensive distillation for backdoor removal via neural behavior alignment",
+   "authors": [
+    "Zonghao Ying",
+    "Bin Wu"
+   ],
+   "nauth": 2,
+   "year": "2024",
+   "journal_ref": null,
+   "doi": "10.1186/s42400-023-00154-z",
+   "comment": ""
+  },
+  "2304.10985": {
+   "title": "INK: Inheritable Natural Backdoor Attack Against Model Distillation",
+   "authors": [
+    "Xiaolei Liu",
+    "Ming Yi",
+    "Kangyi Ding",
+    "Bangzhou Xin",
+    "Yixiao Xu",
+    "Li Yan"
+   ],
+   "nauth": 7,
+   "year": "2023",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "11 pages, 9 figures"
+  },
+  "2403.03846": {
+   "title": "Can Distillation Mitigate Backdoor Attacks in Pre-trained Encoders?",
+   "authors": [
+    "TIngxu Han",
+    "Wei Song",
+    "Weisong Sun",
+    "Ziqi Ding",
+    "Yebo Feng",
+    "Chunrong Fang"
+   ],
+   "nauth": 10,
+   "year": "2024",
+   "journal_ref": null,
+   "doi": null,
+   "comment": ""
+  },
+  "2310.01875": {
+   "title": "Towards Stable Backdoor Purification through Feature Shift Tuning",
+   "authors": [
+    "Rui Min",
+    "Zeyu Qin",
+    "Li Shen",
+    "Minhao Cheng"
+   ],
+   "nauth": 4,
+   "year": "2023",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "NeurIPS 2023 paper. The first two authors contributed equally"
+  },
+  "1812.00292": {
+   "title": "SentiNet: Detecting Localized Universal Attacks Against Deep Learning Systems",
+   "authors": [
+    "Edward Chou",
+    "Florian Tram\u00e8r",
+    "Giancarlo Pellegrino"
+   ],
+   "nauth": 3,
+   "year": "2018",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "Deep Learning and Security Workshop (DLS)"
+  },
+  "2610.26311": {
+   "title": "Selective Transfer through Sequence Distillation: From Benchmark Knowledge to Backdoor Behaviour",
+   "authors": [
+    "Jonibek Mansurov",
+    "Sholpan Bolatzhanova",
+    "Filbert Aurelian Tjiaranta",
+    "Vallerie Alexandara Putra",
+    "Alham Fikri Aji"
+   ],
+   "nauth": 5,
+   "year": "2026",
+   "journal_ref": null,
+   "doi": null,
+   "comment": ""
+  },
+  "2306.08009": {
+   "title": "DHBE: Data-free Holistic Backdoor Erasing in Deep Neural Networks via Restricted Adversarial Distillation",
+   "authors": [
+    "Zhicong Yan",
+    "Shenghong Li",
+    "Ruijie Zhao",
+    "Yuan Tian",
+    "Yuanyuan Zhao"
+   ],
+   "nauth": 5,
+   "year": "2023",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "It has been accepted by asiaccs"
+  },
+  "2211.12044": {
+   "title": "Backdoor Cleansing with Unlabeled Data",
+   "authors": [
+    "Lu Pang",
+    "Tao Sun",
+    "Haibin Ling",
+    "Chao Chen"
+   ],
+   "nauth": 4,
+   "year": "2022",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "Accepted to CVPR 2023"
+  },
+  "2010.11929": {
+   "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+   "authors": [
+    "Alexey Dosovitskiy",
+    "Lucas Beyer",
+    "Alexander Kolesnikov",
+    "Dirk Weissenborn",
+    "Xiaohua Zhai",
+    "Thomas Unterthiner"
+   ],
+   "nauth": 12,
+   "year": "2020",
+   "journal_ref": null,
+   "doi": null,
+   "comment": "Fine-tuning code and pre-trained models are available at https://github.com/google-research/vision_t"
+  },
+  "2508.01595": {
+   "title": "BeDKD: Backdoor Defense Based on Directional Mapping Module and Adversarial Knowledge Distillation",
+   "authors": [
+    "Zhengxian Wu",
+    "Juan Wen",
+    "Wanli Peng",
+    "Yinghan Zhou",
+    "Changtong dou",
+    "Yiming Xue"
+   ],
+   "nauth": 6,
+   "year": "2025",
+   "journal_ref": "AAAI 2026",
+   "doi": null,
+   "comment": ""
+  }
+ },
+ "dois": {
+  "10.1109/ACCESS.2019.2909068": {
+   "ok": true,
+   "year": 2019,
+   "title": "BadNets: Evaluating Backdooring Attacks on Deep Neural Networks",
+   "authors": "Gu; Liu; Dolan-Gavitt et al.",
+   "journal": "IEEE Access"
+  },
+  "10.1109/ICIP.2019.8802997": {
+   "ok": true,
+   "year": 2019,
+   "title": "A New Backdoor Attack in CNNS by Training Set Corruption Without Label Poisoning",
+   "authors": "Barni; Kallas; Tondi",
+   "journal": "2019 IEEE International Conference on Image Processing (ICIP)"
+  },
+  "10.1007/978-3-030-00470-5_13": {
+   "ok": true,
+   "year": 2018,
+   "title": "Fine-Pruning: Defending Against Backdooring Attacks on Deep Neural Networks",
+   "authors": "Liu; Dolan-Gavitt; Garg",
+   "journal": "Lecture Notes in Computer Science"
+  },
+  "10.1109/CVPR.2016.90": {
+   "ok": true,
+   "year": 2016,
+   "title": "Deep Residual Learning for Image Recognition",
+   "authors": "He; Zhang; Ren et al.",
+   "journal": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)"
+  },
+  "10.1145/3474085.3475254": {
+   "ok": true,
+   "year": 2021,
+   "title": "Anti-Distillation Backdoor Attacks: Backdoors Can Really Survive in Knowledge Distillation",
+   "authors": "Ge; Wang; Zheng et al.",
+   "journal": "Proceedings of the 29th ACM International Conference on Multimedia"
+  },
+  "10.1080/01621459.1963.10500830": {
+   "ok": true,
+   "year": 1963,
+   "title": "Probability Inequalities for Sums of Bounded Random Variables",
+   "authors": "Hoeffding",
+   "journal": "Journal of the American Statistical Association"
+  },
+  "10.1109/TNNLS.2022.3182979": {
+   "ok": true,
+   "year": 2024,
+   "title": "Backdoor Learning: A Survey",
+   "authors": "Li; Jiang; Li et al.",
+   "journal": "IEEE Transactions on Neural Networks and Learning Systems"
+  }
+ },
+ "clp": {
+  "doi": "10.1007/978-3-031-20065-6_11",
+  "title": "Data-Free Backdoor Removal Based on\u00a0Channel Lipschitzness",
+  "authors": "Zheng; Tang; Li et al.",
+  "year": 2022,
+  "score": 58.618916
+ }
+}
