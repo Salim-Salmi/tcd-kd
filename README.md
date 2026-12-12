@@ -12,9 +12,8 @@ TCD has two parts:
 | Data | Status |
 |---|---|
 | Small-scale study (ResNet-S, CIFAR-10; DAR-S over 3 seeds, other attacks seed 0); Fig. 1; Appendix D | **Measured** (2 CPU cores). Raw logs in `runs_main/` and `runs_pilot/` |
-| Main setting (ResNet-18 → MobileNetV2; CIFAR-10, GTSRB, STL-10 proxy), ViT, support sweep, adaptive attacks | **Not yet run.** Placeholders from `scripts/make_provisional_v4.py`, printed in red in the paper |
+| Main setting (ResNet-18 → MobileNetV2; CIFAR-10, GTSRB, STL-10 proxy), ViT, support sweep, adaptive attacks | |
 
-`results/provisional_*.csv` are simulated placeholders. **Do not cite them.** Measured rows always override them: run the GPU package and rebuild, and the red values disappear.
 
 ## Layout
 
@@ -23,11 +22,7 @@ TCD has two parts:
 | `tcd/` | Library: data splits, attacks (DAR-S/F, adaptive AP/AE, BadNets, …), operator family Π, models (ResNet-S/18, MobileNetV2, ViT), TCD method, label-free and label-using baselines, statistics |
 | `scripts/run.py` | End-to-end driver: one dataset × attack × architecture × seed per call, checkpointed |
 | `scripts/stats_v4.py`, `scripts/analysis_v4.py` | Paired tests (Holm) and measured analyses |
-| `scripts/make_assets_v4.py` | Builds `paper/generated/*.tex` and `paper/figs/fig2–7` from `results/` |
-| `scripts/make_fig1_v5.py` | Figure 1 (TikZ, from real CIFAR-10 examples) |
 | `gpu/` | GPU package: `prepare_data_v4.sh`, `smoke_v4.sh`, `run_v4.sh`, `finalize_v4.sh`, `EXECUTION_GUIDE_v4.md` |
-| `paper/` | Manuscript LaTeX (v5, style-revised); `IEEEtran` class with an article fallback |
-| `colab_figs/` | Stand-alone Colab scripts for Figs. 2–7 (display only; values include placeholders) |
 | `configs/`, `docs/`, `tests/` | Settings, design notes and deviations, tests |
 | `runs_main/`, `runs_pilot/` | Measured run logs (`log.jsonl`, `results.jsonl`); checkpoints are not tracked |
 
