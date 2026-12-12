@@ -36,7 +36,6 @@ bash gpu/run_v4.sh               # full grid (blocks MAIN GTSRB PROXY ADAPT SMAL
 bash gpu/finalize_v4.sh          # stats, analyses, tables, figures, PDF
 ```
 
-See `gpu/EXECUTION_GUIDE_v4.md` for the claims that must be re-checked against the measured numbers.
 
 ## Notes
 
