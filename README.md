@@ -11,7 +11,7 @@ TCD has two parts:
 
 | Data | Status |
 |---|---|
-| Small-scale study (ResNet-S, CIFAR-10; DAR-S over 3 seeds, other attacks seed 0); Fig. 1; Appendix D | **Measured** (2 CPU cores). Raw logs in `runs_main/` and `runs_pilot/` |
+| Small-scale study (ResNet-S, CIFAR-10; DAR-S over 3 seeds, other attacks seed 0); Fig. 1; Appendix D | **Measured** (2 GPU cores). Raw logs in `runs_main/` and `runs_pilot/` |
 | Main setting (ResNet-18 → MobileNetV2; CIFAR-10, GTSRB, STL-10 proxy), ViT, support sweep, adaptive attacks | |
 
 
